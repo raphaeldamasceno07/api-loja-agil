@@ -1,5 +1,7 @@
 import type { Address } from './address.js';
+import { Money } from './money.js';
 
+const SHIPPING_FEE_THRESHOLD = Money.ofCents(20000);
 export class Customer {
   private constructor(
     private readonly vip: boolean,
@@ -10,11 +12,11 @@ export class Customer {
     return new Customer(vip, address);
   }
 
-  isVip(): boolean {
-    return this.vip;
-  }
+  shippingFeeFor(subtotal: Money): Money {
+    if (this.vip || subtotal.isAtLeast(SHIPPING_FEE_THRESHOLD)) {
+      return Money.zero();
+    }
 
-  livesIn(state: string): boolean {
-    return this.address.isIn(state);
+    return this.address.standardShippingFee();
   }
 }
